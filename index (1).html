@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fantacalcio Wrapped: tutta la storia</title>
+<meta name="claude:search" content="Un recap in stile storie dell'intera storia di una chat di gruppo di una lega di fantacalcio tra amici: si scorre slide dopo slide, a tutto schermo, con numeri grandi, classifiche e premi, albo d'oro e statistiche. Ogni membro può scegliere il proprio nome e vedere la propria scheda personale. Ricorda i riepiloghi annuali delle app musicali.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sfacciato, da festa, numeri urlati.
+   IDEA: storie a tutto schermo come un recap annuale, con i colori del campo e dei cartellini.
+   PICTURE: ogni slide è il numero stesso, gigante, su un campo di colore pieno.
+   COLOUR and TYPE: campi pieni giallo cartellino, rosso, verde campo, azzurro, blu notte; Archivo Black per i numeri, Archivo per il testo.
+   LAYOUT: una slide per schermo, scorrimento orizzontale con snap, tocco a destra/sinistra, barre di avanzamento in alto. */
+:root{color-scheme:dark;--lime:#FFD60A;--cor:#E63946;--cob:#0E8A47;--pink:#7FD8FF;--blk:#0B1D3A;--cream:#F7F7F2}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font:500 17px/1.4 Archivo,system-ui,sans-serif;color:var(--blk);-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#deck{display:flex;height:100dvh;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:520px;margin:0 auto}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100dvh;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom))}
+.lime{background:var(--lime)}.cor{background:var(--cor)}.cob{background:var(--cob);color:var(--cream)}.pink{background:var(--pink)}.blk{background:var(--blk);color:var(--cream)}.cream{background:var(--cream)}
+.k{font-weight:700;font-size:15px;opacity:.8;margin-bottom:10px}
+.big{font-family:'Archivo Black',Archivo,sans-serif;font-size:clamp(64px,22vw,120px);line-height:.88;letter-spacing:-.03em}
+.mid{font-family:'Archivo Black',Archivo,sans-serif;font-size:clamp(34px,10vw,48px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.t{font-size:19px;line-height:1.4;margin-top:18px;max-width:30ch}
+.q{margin-top:22px;font-weight:700;font-size:18px;border-left:5px solid currentColor;padding-left:14px}
+.s .in>*{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.s.on .in>*{opacity:1;transform:none}
+.s.on .in>*:nth-child(2){transition-delay:.15s}.s.on .in>*:nth-child(3){transition-delay:.3s}.s.on .in>*:nth-child(4){transition-delay:.45s}.s.on .in>*:nth-child(5){transition-delay:.6s}
+.blob{position:absolute;border-radius:50%;z-index:0;pointer-events:none}
+.in{position:relative;z-index:1}
+</style>
+
+<div id="bars"></div>
+<style>
+#bars{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(100%,520px);padding:0 14px;display:flex;gap:4px;z-index:5}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(127,127,127,.35);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff;mix-blend-mode:difference}
+#bars i.done b{width:100%}
+.nav{position:fixed;top:0;bottom:0;width:30%;z-index:4;background:none;border:0;cursor:pointer}
+#prev{left:0}#next{right:0}
+@media(min-width:560px){.nav{width:calc((100vw - 520px)/2 + 120px)}}
+</style>
+
+<style>
+#pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;position:relative;z-index:6}
+#pick button{font:700 16px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--blk);background:none;color:var(--blk);cursor:pointer}
+#pick button.sel{background:var(--blk);color:var(--cream)}
+#pick button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+</style>
+<style>
+#months{display:flex;align-items:flex-end;gap:5px;height:190px;margin-top:26px}
+#months div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:12px;font-weight:700}
+#months span{display:block;width:100%;background:var(--lime);border-radius:4px 4px 0 0;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+#months div.lo span{background:var(--pink)}
+</style>
+<style>
+#rank{margin-top:20px;display:grid;gap:7px}
+#rank div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;font-weight:700;font-size:16px}
+#rank b{font-family:'Archivo Black',sans-serif}
+#rank .bar{position:relative;height:28px}
+#rank .bar span{position:absolute;inset:0 auto 0 0;background:var(--blk);border-radius:4px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+#rank .bar em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--cream);font-size:14px;white-space:nowrap;mix-blend-mode:difference}
+#rank .n{font-variant-numeric:tabular-nums;text-align:right}
+</style>
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.grid div{background:rgba(255,255,255,.12);border-radius:14px;padding:14px}
+.grid b{display:block;font-family:'Archivo Black',sans-serif;font-size:30px;line-height:1}
+.grid small{font-size:13px;opacity:.85}
+.role{margin-top:18px;background:var(--lime);color:var(--blk);border-radius:14px;padding:14px 16px;font-weight:700}
+.role small{display:block;font-size:13px;opacity:.7}
+</style>
+<style>
+#roles{margin-top:16px;display:grid;gap:6px}
+#roles div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;font-size:14px;line-height:1.3;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
+#roles b{color:var(--lime)}
+</style>
+<style>
+#again{margin-top:26px;font:900 17px Archivo,sans-serif;min-height:48px;padding:0 24px;border-radius:99px;border:0;background:var(--blk);color:var(--cream);cursor:pointer;position:relative;z-index:6}
+#again:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+</style>
+<main id="deck">
+
+<section class="s blk">
+ <div class="blob" style="width:420px;height:420px;background:var(--cob);right:-180px;top:-120px"></div>
+ <div class="blob" style="width:260px;height:340px;border-radius:24px;background:var(--lime);left:-90px;bottom:-110px;transform:rotate(-14deg)"></div>
+ <div class="in">
+  <p class="k">FANTACALCIO ⚽ presenta</p>
+  <h1 class="big" style="font-size:clamp(54px,16.5vw,92px)">Fanta<br>Wrapped</h1>
+  <p class="t">Tutta la storia della lega: titoli, scambi, bestemmie e sticker. Tocca a destra per andare avanti, a sinistra per tornare indietro.</p>
+ </div>
+</section>
+
+<section class="s cream">
+ <div class="in">
+  <p class="k">Prima del fischio d'inizio</p>
+  <h2 class="mid">Chi sei?</h2>
+  <p class="t">Scegli il tuo nome: più avanti c'è una slide tutta per te.</p>
+  <div id="pick"></div>
+ </div>
+</section>
+
+<section class="s lime">
+ <div class="in">
+  <p class="k">Fondato da Nema il 20 agosto 2019</p>
+  <div class="big" data-n="45123">45.123</div>
+  <p class="mid" style="font-size:30px;margin-top:8px">messaggi</p>
+  <p class="t">Dal giugno 2022 a oggi, scritti in 868 giorni diversi. Un fantallenatore medio parla più della sua squadra che della sua famiglia.</p>
+ </div>
+</section>
+
+<section class="s cob">
+ <div class="in">
+  <p class="k">Anno per anno</p>
+  <h2 class="mid">Questa lega non muore mai</h2>
+  <div id="months" class="yrs"></div>
+  <p class="t">Il 2024 è l'anno record, ma il 2026 lo sta inseguendo: 11.406 messaggi e dicembre non è finito. Il 2022 parte da giugno.</p>
+ </div>
+</section>
+<style>#months.yrs div{font-size:13px}#months span{background:var(--lime)}</style>
+
+<section class="s blk">
+ <div class="in">
+  <p class="k">L'albo d'oro</p>
+  <h2 class="mid" style="color:var(--lime)">I campioni</h2>
+  <div id="gold"></div>
+ </div>
+</section>
+<style>
+#gold{margin-top:12px;display:grid;gap:6px}
+#gold div{display:grid;grid-template-columns:4.4em minmax(0,1fr);column-gap:12px;align-items:baseline;border-top:1px solid rgba(255,255,255,.15);padding-top:7px}
+#gold small{font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
+#gold b{font-family:'Archivo Black',sans-serif;font-size:clamp(19px,6vw,26px);line-height:1.05}
+#gold p{font-size:13px;line-height:1.3;opacity:.75;grid-column:2;margin-top:2px}
+</style>
+
+<section class="s cor">
+ <div class="in">
+  <p class="k">La tragedia sportiva</p>
+  <h2 class="mid">Nico</h2>
+  <div class="big" style="margin-top:10px">30</div>
+  <p class="t">giornate da primo in classifica nella stagione 2025/26. Titoli vinti in carriera: zero. Nemmeno quella volta.</p>
+  <p class="q">«zio non hai mai vinto»<br>«neanche il podio vedi»<br><small>Rohan</small></p>
+ </div>
+</section>
+
+<section class="s pink">
+ <div class="in">
+  <p class="k">Il minimo sforzo</p>
+  <h2 class="mid">micho</h2>
+  <div class="big" style="margin-top:10px">107</div>
+  <p class="t">messaggi scritti in tutta la storia del gruppo. Eppure, insieme a Heiken, ha vinto il fanta 2024/25. Nico ne ha scritti 11.421 e non ha mai vinto. Fate voi.</p>
+ </div>
+</section>
+
+<section class="s lime">
+ <div class="in">
+  <p class="k">Quando vivete davvero</p>
+  <h2 class="mid">Lunedì<br>alle 22</h2>
+  <p class="t">Il lunedì è il giorno più attivo (11.095 messaggi): escono i voti e iniziano le lamentele. Le 22 l'ora di punta (7.681): finita la partita, inizia il processo.</p>
+ </div>
+</section>
+
+<section class="s cor">
+ <div class="in">
+  <p class="k">4 dicembre 2023, il giorno più assurdo</p>
+  <h2 class="mid">La guerra degli sticker</h2>
+  <div class="big" style="margin-top:10px">760</div>
+  <p class="t">sticker mandati in meno di 3 minuti, dalle 22:49 alle 22:52. Quel giorno il gruppo ha fatto 1.007 messaggi, record assoluto.</p>
+  <div id="war"></div>
+ </div>
+</section>
+<style>
+#war{margin-top:16px;display:grid;gap:6px}
+#war div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-weight:700;font-size:15px}
+#war .bar{height:20px;position:relative}
+#war .bar span{position:absolute;inset:0 auto 0 0;background:var(--blk);border-radius:3px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+#war em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+
+<section class="s lime">
+ <div class="in">
+  <p class="k">Chi ha scritto di più, di sempre</p>
+  <h2 class="mid">La classifica vera</h2>
+  <div id="rank"></div>
+ </div>
+</section>
+<style>#rank{gap:5px}#rank div{font-size:14px}#rank .bar{height:22px}#rank .bar span{background:rgba(11,29,58,.22)}#rank .bar em{font-size:12.5px;color:var(--blk);mix-blend-mode:normal}</style>
+
+<section class="s cob" id="me">
+ <div class="in" id="meIn"></div>
+</section>
+
+<section class="s blk">
+ <div class="in">
+  <p class="k">Il campionato delle bestemmie</p>
+  <h2 class="mid" style="color:var(--cor)">Nardo</h2>
+  <div class="big" style="margin-top:10px;color:var(--cor)">175</div>
+  <p class="t">Più del doppio del secondo, Nico (85). Terzo Mett (60). Ultimo con onore Rohan: zero. Lui però si sfoga con gli sticker.</p>
+ </div>
+</section>
+
+<section class="s pink">
+ <div class="in">
+  <p class="k">La risata più contagiosa</p>
+  <h2 class="mid">Davide Roncon</h2>
+  <div class="big" style="margin-top:10px">850</div>
+  <p class="t">«HAHAHAHAHA» scritti, più di chiunque. Record di lunghezza invece per Nema: una risata da 49 lettere il 9 gennaio 2023. Nessuno sa ancora cosa ci fosse di così divertente.</p>
+ </div>
+</section>
+
+<section class="s cream">
+ <div class="in">
+  <p class="k">26 maggio 2024, ultima giornata</p>
+  <h2 class="mid">«Io HO VINTO»</h2>
+  <p class="t">Davide Roncon lo scrive in maiuscolo, poi chiede «Rohan ha vinto o perso», poi ribadisce «Ho vinto». Classifica finale: secondo. Il fanta l'ha vinto Rohan.</p>
+  <p class="q">«DOVE SEI IN CLASSIFICA»<br><small>Davide Roncon, nel panico</small></p>
+ </div>
+</section>
+
+<section class="s blk">
+ <div class="in">
+  <p class="k">Il Presidente</p>
+  <h2 class="mid" style="color:var(--lime)">Nema 🌵</h2>
+  <p class="t">Ha fondato la lega, ha scritto «regole» 46 volte e «scambi» 112, e ha vinto il fanta 2022/23. E governa con il pugno di ferro:</p>
+  <p class="q" style="color:var(--lime)">18 agosto 2023, ore 11:05: rimossi Joel, Murat e Sem. In 3 minuti.</p>
+  <p class="t">A novembre tocca a Davide Roncon. Murat verrà riammesso due anni dopo: la grazia presidenziale esiste.</p>
+ </div>
+</section>
+
+<section class="s cor">
+ <div class="in">
+  <p class="k">Comunicato ufficiale</p>
+  <h2 class="mid">FC Casertana</h2>
+  <p class="q">«La delegazione amministrativa della FC CASERTANA non può rilasciare dichiarazioni e si dichiara in silenzio stampa»</p>
+  <p class="t">Ste Pelle gestiva la squadra come un club vero, con comunicati e dediche «al popolo sementinese». Ultimo messaggio: novembre 2024. Il silenzio stampa, ormai, è definitivo.</p>
+ </div>
+</section>
+
+<section class="s lime">
+ <div class="in">
+  <p class="k">Il più chiacchierone</p>
+  <h2 class="mid">Nico</h2>
+  <div class="big" style="margin-top:10px">1 su 4</div>
+  <p class="t">messaggi della chat è suo: 11.421. Più 253 vocali, record. Il suo vocabolario: «imbarazzante» 39 volte, «bros» 38, «follia» 20. Imbarazzante, bros. Una follia.</p>
+ </div>
+</section>
+
+<section class="s cob">
+ <div class="in">
+  <p class="k">Il vocabolario della lega</p>
+  <div id="words"></div>
+ </div>
+</section>
+<style>
+#words{display:grid;gap:12px;margin-top:6px}
+#words>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:9px}
+#words b{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,8.5vw,38px);line-height:1}
+#words span{font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
+#words p{font-size:14.5px;opacity:.85;margin-top:4px}
+</style>
+
+<section class="s pink">
+ <div class="in">
+  <p class="k">Il commentatore tecnico</p>
+  <h2 class="mid">Nardo</h2>
+  <p class="t">Ha scritto «silenzio» 22 volte, «autogoal» 17 e nominato Svilar 21 volte, più di chiunque. Secondo nel 2022/23, terzo nel 2023/24, mai primo. Così si è dato all'analisi: a dicembre 2025 pubblica una proiezione della classifica con tanto di emoji numerate.</p>
+  <p class="q">«Chiamiamolo scudetto di cartone»<br><small>Nardo, maggio 2023</small></p>
+ </div>
+</section>
+
+<section class="s cream">
+ <div class="in">
+  <p class="k">Il garante della democrazia</p>
+  <h2 class="mid">Viga</h2>
+  <div class="big" style="margin-top:10px">14</div>
+  <p class="t">sondaggi lanciati, record della lega. Allenatore del Celta Viga e autore del discorso sull'etica degli scambi. Il suo grido rimasto inascoltato:</p>
+  <p class="q">«cosa votiamo e discutiamo a fare se ogni volta dobbiamo fare eccezioni e rivotare?»</p>
+ </div>
+</section>
+
+<section class="s blk">
+ <div class="in">
+  <p class="k">Il pronostico dell'anno</p>
+  <h2 class="mid" style="color:var(--pink)">Murat el burrito 🧈</h2>
+  <p class="t">Aprile 2026: pubblica la sua classifica. Al primo posto mette sé stesso, all'ultimo Nardo. Epurato nel 2023, riammesso nel 2025, mai umile.</p>
+  <p class="q" style="color:var(--pink)">«Stai zitto piedi di baguette»</p>
+ </div>
+</section>
+
+<section class="s lime">
+ <div class="in">
+  <p class="k">La redenzione</p>
+  <h2 class="mid">Fra mantia</h2>
+  <p class="q">«Dio cane avrei vinto il fanta»<br><small>maggio 2023</small></p>
+  <p class="t">Tre anni dopo, maggio 2026: campione d'Italia del fanta. Lo festeggia scrivendo «Ho vinto» più volte di fila, mentre il resto del gruppo si gioca il podio.</p>
+ </div>
+</section>
+
+<section class="s cor">
+ <div class="in">
+  <p class="k">Dalle stelle alle stalle, e ritorno</p>
+  <h2 class="mid">Rohan</h2>
+  <p class="t">Campione 2023/24. L'anno dopo: ultimo. Nel 2025/26 vince la nuova coppa. Terzo trofeo, zero bestemmie, 649 sticker (record). Della stagione da ultimo resta questa analisi:</p>
+  <p class="q">«come cazzo é possibile avere solo napoletani in squadra che vincono il campionato ma arrivo ultimo al fanta»</p>
+ </div>
+</section>
+
+<section class="s blk">
+ <div class="in">
+  <p class="k">I ruoli ufficiali</p>
+  <h2 class="mid">La lega</h2>
+  <div id="roles"></div>
+ </div>
+</section>
+<style>#roles div{font-size:13px;padding-top:5px}#roles{gap:4px}</style>
+
+<section class="s cob">
+ <div class="blob" style="width:360px;height:360px;background:var(--lime);right:-160px;bottom:-120px"></div>
+ <div class="in">
+  <p class="k">Fine primo tempo</p>
+  <h2 class="big" style="font-size:clamp(56px,17vw,92px)">Ci vediamo all'asta</h2>
+  <p class="t">Nico, forse è l'anno buono. Davide, aspetta la classifica prima di scrivere in maiuscolo.</p>
+  <button id="again">Ricomincia</button>
+ </div>
+</section>
+<style>#again{background:var(--lime);color:var(--blk)}</style>
+
+</main>
+<p style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;color:rgba(127,127,127,.9);z-index:3;pointer-events:none">Dati: export della chat, giugno 2022 – dicembre 2026</p>
+
+<script>
+{
+const P={
+ "Nico":{n:11421,r:1,s:329,a:253,b:85,l:397,e:"😂",h:22,role:"Eterno favorito senza titoli e Ministro dell'Imbarazzante"},
+ "Nardo":{n:8986,r:2,s:420,a:21,b:175,l:330,e:"😂",h:22,role:"Eterno piazzato e Bestemmiatore ufficiale"},
+ "Davide Roncon":{n:5774,r:3,s:90,a:8,b:41,l:850,e:"😂",h:22,role:"Vicecampione che urla «HO VINTO»"},
+ "Nema":{n:5197,r:4,s:66,a:11,b:15,l:510,e:"😂",h:22,role:"Presidente, legislatore, boia e campione 22/23"},
+ "Fra mantia":{n:2700,r:5,s:14,a:74,b:13,l:179,e:"😂",h:12,role:"Campione in carica, finalmente"},
+ "Aron":{n:2253,r:6,s:13,a:32,b:1,l:40,e:"😂",h:12,role:"Sindacalista del montepremi"},
+ "Rohan":{n:2123,r:7,s:649,a:9,b:0,l:62,e:"😂",h:22,role:"Re degli sticker: campione, ultimo, re di coppa"},
+ "Mett":{n:1901,r:8,s:104,a:4,b:60,l:31,e:"😂",h:21,role:"Segretario d'asta e calendarista"},
+ "Murat el burrito":{n:1400,r:9,s:78,a:13,b:18,l:94,e:"😂",h:22,role:"Esule rimpatriato, mai umile"},
+ "Ste Pelle":{n:1037,r:10,s:297,a:7,b:0,l:13,e:"😘",h:22,role:"Presidente FC Casertana, in silenzio stampa"},
+ "Viga":{n:1002,r:11,s:89,a:4,b:1,l:24,e:"😂",h:22,role:"Garante della democrazia e dei sondaggi"},
+ "Joel":{n:627,r:12,s:3,a:7,b:8,l:30,e:"😂",h:15,role:"Epurato d'agosto 2023"},
+ "Heiken":{n:445,r:13,s:1,a:3,b:4,l:17,e:"😂",h:22,role:"Campione 24/25 in coppia"},
+ "Roberto":{n:150,r:14,s:9,a:0,b:2,l:15,e:"👀",h:21,role:"La matricola del 2026"},
+ "micho":{n:107,r:15,s:0,a:0,b:1,l:12,e:"😂",h:12,role:"Campione 24/25 col minimo sforzo"}
+};
+const TOT=45123, names=Object.keys(P), fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deck=document.getElementById('deck'), slides=[...deck.querySelectorAll('section.s')], bars=document.getElementById('bars');
+bars.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+const yrs=[[2022,2674],[2023,10567],[2024,11644],[2025,8883],[2026,11406]];
+document.getElementById('months').innerHTML=yrs.map(([y,v])=>`<div><small>${fmt(v)}</small><span data-h="${v/11644*85}"></span>${y}</div>`).join('');
+const G=[["pre-chat","Rohan","Per due anni gli hanno detto che non era merito suo."],["2022/23","Nema","Il Presidente vince il suo campionato. Coincidenze."],["2023/24","Rohan","Il bis. Davide nel frattempo scriveva «HO VINTO»."],["2024/25","micho & Heiken","Con 552 messaggi in due."],["2025/26","Fra mantia + Rohan","Campionato a Fra mantia, coppa a Rohan. Nico, 30 giornate primo: niente."],["2026/27","?","In corso. Nico ci crede ancora."]];
+document.getElementById('gold').innerHTML=G.map(([y,w,d])=>`<div><small>${y}</small><b>${w}</b><p>${d}</p></div>`).join('');
+const war=[["Rohan",382],["Ste Pelle",243],["Nardo",102],["Davide Roncon",32],["Nico",1]];
+document.getElementById('war').innerHTML=war.map(([n,v])=>`<div><span>${n}</span><div class="bar"><span data-w="${v/382*100}"></span></div><em>${v}</em></div>`).join('');
+const W=[["codio",559,"Più di tutte le bestemmie messe insieme (417)."],["scambi",439,"Di cui 112 scritti dal Presidente."],["asta",400,"Organizzarla è sempre un'impresa."],["rigore",161,"Sempre contro, mai a favore."],["Lautaro",86,"Amato, odiato, scambiato."]];
+document.getElementById('words').innerHTML=W.map(([w,n,d])=>`<div><div><b>${w}</b><p>${d}</p></div><span>${fmt(n)}×</span></div>`).join('');
+const max=P[names[0]].n;
+document.getElementById('rank').innerHTML=names.map(k=>`<div><b>${P[k].r}</b><div class="bar"><span data-w="${P[k].n/max*100}"></span><em>${esc(k)}</em></div><span class="n">${fmt(P[k].n)}</span></div>`).join('');
+document.getElementById('roles').innerHTML=names.map(k=>`<div><b>${esc(k)}</b><span>${esc(P[k].role)}</span></div>`).join('');
+let me=null; try{me=localStorage.getItem('fantaAll')}catch(e){}
+if(!P[me]) me=null;
+const pick=document.getElementById('pick');
+pick.innerHTML=names.map(k=>`<button type="button" data-k="${esc(k)}" class="${k===me?'sel':''}" aria-pressed="${k===me}">${esc(k)}</button>`).join('');
+function drawMe(){
+ const el=document.getElementById('meIn');
+ if(!me){el.innerHTML=`<p class="k">La tua carriera</p><h2 class="mid">Non hai scelto chi sei</h2><p class="t">Torna alla seconda slide e tocca il tuo nome per vedere la tua scheda.</p>`;return}
+ const d=P[me], pct=(d.n/TOT*100).toFixed(1).replace('.',',');
+ el.innerHTML=`<p class="k">La tua carriera, ${esc(me)}</p><h2 class="mid">${d.r}° in chat</h2><p class="t" style="margin-top:8px">${fmt(d.n)} messaggi, il ${pct}% di tutta la lega.</p>
+ <div class="grid"><div><b>${fmt(d.s)}</b><small>sticker</small></div><div><b>${fmt(d.b)}</b><small>bestemmie</small></div><div><b>${fmt(d.l)}</b><small>risate «hahaha»</small></div><div><b>${fmt(d.a)}</b><small>vocali</small></div></div>
+ <p class="t" style="font-size:16px">Emoji preferita: ${esc(d.e)} · Ora preferita: le ${d.h}.</p>
+ <div class="role"><small>Il tuo ruolo ufficiale</small>${esc(d.role)}</div>`;
+}
+let cur=0;
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.k;try{localStorage.setItem('fantaAll',me)}catch(e){}pick.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});drawMe();const t=cur;setTimeout(()=>go(t+1),350)});
+drawMe();
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;activate(i);deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'})}
+function activate(i){
+ if(i<0)return; cur=i;
+ slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+ [...bars.children].forEach((b,j)=>b.classList.toggle('done',j<=i));
+ const s=slides[i];
+ s.querySelectorAll('[data-h]').forEach(x=>x.style.height=x.dataset.h+'%');
+ s.querySelectorAll('[data-w]').forEach(x=>x.style.width=Math.max(x.dataset.w,2)+'%');
+ const n=s.querySelector('[data-n]');
+ if(n&&!n.dataset.done&&!matchMedia('(prefers-reduced-motion:reduce)').matches){n.dataset.done=1;const to=+n.dataset.n,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1400);n.textContent=fmt(Math.round(to*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)activate(slides.indexOf(e.target))}),{root:deck,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+activate(0);
+deck.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=deck.getBoundingClientRect();(e.clientX-r.left<r.width*.35)?go(cur-1):go(cur+1)});
+document.getElementById('again').addEventListener('click',()=>go(0));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+}
+</script>
+</body>
+</html>
